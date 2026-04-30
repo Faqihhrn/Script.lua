@@ -1,0 +1,115 @@
+-- ========== COBRAX ANNOUNCEMENT SYSTEM ==========
+-- Universal, persist di semua map, bisa custom style.
+
+local player = game.Players.LocalPlayer
+local guiService = game:GetService("GuiService")
+
+-- ========== KONFIGURASI DEFAULT ==========
+local config = {
+    Text = "🔥 COBRAX ANNOUNCEMENT 🔥",
+    Duration = 3,          -- detek menampilkan (detik)
+    TextSize = 30,
+    TextColor = Color3.fromRGB(255, 255, 255),
+    BackgroundColor = Color3.fromRGB(0, 0, 0),
+    BackgroundTransparency = 0.4,
+    Position = UDim2.new(0.5, 0, 0.2, 0), -- tengah atas
+    AnchorPoint = Vector2.new(0.5, 0)
+}
+
+-- ========== BUAT GUI (bertahan di semua map) ==========
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "CobraX_Announcement"
+screenGui.ResetOnSpawn = false  -- <-- INI KUNCI! GUI gak ilang saat teleport/pindah map
+screenGui.Parent = player.PlayerGui
+
+-- Frame background
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 400, 0, 80)
+frame.BackgroundColor3 = config.BackgroundColor
+frame.BackgroundTransparency = config.BackgroundTransparency
+frame.BorderSizePixel = 2
+frame.BorderColor3 = Color3.fromRGB(255, 255, 255)
+frame.Position = config.Position
+frame.AnchorPoint = config.AnchorPoint
+frame.Visible = false
+frame.Parent = screenGui
+
+-- Teks label
+local textLabel = Instance.new("TextLabel")
+textLabel.Size = UDim2.new(1, 0, 1, 0)
+textLabel.BackgroundTransparency = 1
+textLabel.Text = config.Text
+textLabel.TextColor3 = config.TextColor
+textLabel.TextSize = config.TextSize
+textLabel.Font = Enum.Font.GothamBold
+textLabel.TextWrapped = true
+textLabel.TextScaled = false
+textLabel.Parent = frame
+
+-- Efek fade in/out (optional)
+local tweenService = game:GetService("TweenService")
+
+function showAnnouncement(customConfig)
+    -- Override config jika ada parameter
+    if customConfig then
+        config.Text = customConfig.Text or config.Text
+        config.Duration = customConfig.Duration or config.Duration
+        config.TextSize = customConfig.TextSize or config.TextSize
+        config.TextColor = customConfig.TextColor or config.TextColor
+        config.BackgroundColor = customConfig.BackgroundColor or config.BackgroundColor
+        config.BackgroundTransparency = customConfig.BackgroundTransparency or config.BackgroundTransparency
+        config.Position = customConfig.Position or config.Position
+    end
+    
+    -- Update tampilan
+    textLabel.Text = config.Text
+    textLabel.TextSize = config.TextSize
+    textLabel.TextColor3 = config.TextColor
+    frame.BackgroundColor3 = config.BackgroundColor
+    frame.BackgroundTransparency = config.BackgroundTransparency
+    frame.Position = config.Position
+    
+    -- Tampilkan
+    frame.Visible = true
+    frame.BackgroundTransparency = config.BackgroundTransparency
+    textLabel.TextTransparency = 0
+    
+    -- Animasi fade in (optional)
+    local fadeIn = tweenService:Create(frame, TweenInfo.new(0.2, Enum.EasingStyle.Quad), {BackgroundTransparency = config.BackgroundTransparency})
+    fadeIn:Play()
+    
+    -- Hilang setelah durasi
+    wait(config.Duration)
+    
+    -- Animasi fade out
+    local fadeOut = tweenService:Create(frame, TweenInfo.new(0.3, Enum.EasingStyle.Quad), {BackgroundTransparency = 1})
+    fadeOut:Play()
+    wait(0.3)
+    frame.Visible = false
+    frame.BackgroundTransparency = config.BackgroundTransparency -- reset
+end
+
+-- ========== FUNGSI CEPAT UNTUK PANGGIL ==========
+function Announce(text, duration, textSize, textColor, bgColor)
+    showAnnouncement({
+        Text = text or "Default Announcement",
+        Duration = duration or 3,
+        TextSize = textSize or 30,
+        TextColor = textColor or Color3.fromRGB(255,255,255),
+        BackgroundColor = bgColor or Color3.fromRGB(0,0,0),
+        BackgroundTransparency = 0.4
+    })
+end
+
+-- ========== DEMO / TEST ==========
+-- Hapus komentar di bawah untuk test langsung
+-- wait(1)
+-- Announce("🔥 WELCOME TO COBRAX SERVER 🔥", 4, 35, Color3.fromRGB(255, 215, 0), Color3.fromRGB(20, 20, 40))
+
+-- ========== CONTROLLER VIA EXECUTOR ==========
+print("✅ COBRAX Announcement System loaded.")
+print("📢 Cara pake: ketik 'Announce(\"pesan lo\", durasi, ukuran)' di console executor.")
+print("Contoh: Announce('Halo semua!', 5, 40)")
+
+-- Optional: remote event listener dari executor
+-- Lo bisa panggil fungsi ini dari console executor kapan aja.
